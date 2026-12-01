@@ -74,7 +74,7 @@ const UNPLAYABLE_THRESHOLD: u64 = 3;
 const SPINNER_FRAMES: [&str; 4] = ["|", "/", "-", "\\"];
 const ONLINE_PLAYLIST_FILE_NAME: &str = "radio-browser.m3u";
 const TEMP_STATUS_SECS: u64 = 30;
-const APP_TITLE: &str = "cmdRadio v0.5.1";
+const APP_TITLE: &str = "cmdRadio v0.6.0";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct HistoryEntry {
@@ -777,6 +777,7 @@ impl App {
                 self.set_temp_status(format!("Volume: {}%", (new_vol * 100.0).round() as u8));
             }
             KeyCode::Char('m') | KeyCode::Char('M') => self.toggle_mute(),
+            KeyCode::Char('v') | KeyCode::Char('V') => self.toggle_visualizer(),
             KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('Q') => {
                 self.stop_playback();
                 self.status = String::from("Playback stopped");
@@ -879,6 +880,7 @@ impl App {
                     Err(e) => self.status = format!("Bootstrap failed: {e}"),
                 }
             }
+            KeyCode::Char('v') | KeyCode::Char('V') => self.toggle_visualizer(),
             _ => {}
         }
         false
@@ -1555,8 +1557,21 @@ impl App {
         content_type.to_string()
     }
 
+    pub fn spectrum_levels(&self) -> [f32; crate::player::waveform::SPECTRUM_BANDS] {
+        self.player.spectrum_levels()
+    }
+
     pub fn waveform_levels(&self) -> (f32, f32) {
         self.player.waveform_levels()
+    }
+
+    fn toggle_visualizer(&mut self) {
+        self.config.visualizer_mode = self.config.visualizer_mode.toggle();
+        let status = format!("Visualizer: {}", self.config.visualizer_mode.label());
+        match self.config.save() {
+            Ok(()) => self.set_temp_status(status),
+            Err(err) => self.set_temp_status(format!("{status} (save failed: {err})")),
+        }
     }
 
     fn refresh_playlists(&mut self) {

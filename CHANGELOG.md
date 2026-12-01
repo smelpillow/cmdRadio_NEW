@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning.
 
+## [0.6.0] - 2026-12-01
+
+### Added
+- A real-time FFT frequency spectrum as an alternative visualizer. Press `v` in the player or Configuration screen to switch it with the classic Peak/Energy bars; the selected mode is persisted.
+
+### Changed
+- The spectrum visualizer adapts to the available width in the same compact panel used by the classic visualizer.
+
 ## [0.5.1] - 2026-10-07
 
 ### Fixed

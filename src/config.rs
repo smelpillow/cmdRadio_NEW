@@ -6,6 +6,30 @@ use serde::{Deserialize, Serialize};
 
 const APP_NAME: &str = "cmdradio";
 
+#[derive(Debug, Default, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum VisualizerMode {
+    Bars,
+    #[default]
+    Spectrum,
+}
+
+impl VisualizerMode {
+    pub fn toggle(self) -> Self {
+        match self {
+            Self::Bars => Self::Spectrum,
+            Self::Spectrum => Self::Bars,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Bars => "Bars",
+            Self::Spectrum => "Spectrum",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppConfig {
     pub playlists_dir: PathBuf,
@@ -15,6 +39,8 @@ pub struct AppConfig {
     pub volume: f32,
     #[serde(default = "default_stream_start_timeout_secs")]
     pub stream_start_timeout_secs: u64,
+    #[serde(default)]
+    pub visualizer_mode: VisualizerMode,
 }
 
 impl AppConfig {
@@ -47,6 +73,7 @@ impl AppConfig {
                 cache_dir: paths.cache_dir.clone(),
                 volume: default_volume(),
                 stream_start_timeout_secs: default_stream_start_timeout_secs(),
+                visualizer_mode: VisualizerMode::default(),
             };
             cfg.save()?;
             Ok(cfg)
@@ -128,6 +155,44 @@ fn default_stream_start_timeout_secs() -> u64 {
 
 fn default_volume() -> f32 {
     1.0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{AppConfig, VisualizerMode};
+
+    #[test]
+    fn existing_config_defaults_to_spectrum_visualizer() {
+        let config: AppConfig = toml::from_str(
+            r#"
+playlists_dir = "playlists"
+data_dir = "data"
+cache_dir = "cache"
+volume = 0.5
+stream_start_timeout_secs = 8
+"#,
+        )
+        .unwrap();
+
+        assert_eq!(config.visualizer_mode, VisualizerMode::Spectrum);
+    }
+
+    #[test]
+    fn visualizer_mode_round_trips() {
+        let config: AppConfig = toml::from_str(
+            r#"
+playlists_dir = "playlists"
+data_dir = "data"
+cache_dir = "cache"
+volume = 0.5
+stream_start_timeout_secs = 8
+visualizer_mode = "bars"
+"#,
+        )
+        .unwrap();
+
+        assert_eq!(config.visualizer_mode, VisualizerMode::Bars);
+    }
 }
 
 #[derive(Debug, Clone)]

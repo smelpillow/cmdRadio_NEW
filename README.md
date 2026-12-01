@@ -24,6 +24,7 @@ Terminal-based online radio player in Rust with M3U playlist support.
 - Player screen with visible random mode indicator (`ON` / `OFF`).
 - Volume controls from keyboard with live percentage display.
 - ICY metadata display (`artist` and `title`) when provided by the stream.
+- Two real-time audio visualizers in the player: classic Peak/Energy bars and a logarithmic FFT frequency spectrum.
 - Player controls for Play/Pause/Next actions.
 - Shuffle mode for station selection.
 - Runtime files always stored in user directories (safe permissions model).
@@ -91,6 +92,7 @@ All alphabetic shortcuts are case-insensitive (`n`/`N`, `q`/`Q`, etc.).
 - `r`: toggle shuffle
 - `+` / `=`: volume up (+5%, max 100%)
 - `-` / `_`: volume down (-5%, min 0%)
+- `v`: switch between Bars and Spectrum visualizer (the choice is saved)
 - `PageUp` / `PageDown`: move one page in playlist, station, and search browsers
 - `Home` / `End`: jump to the first or last item in playlist, station, and search browsers
 - `q` / `Esc`: back/exit

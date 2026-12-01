@@ -320,10 +320,17 @@ impl RadioPlayer {
         self.stream_content_type.as_deref()
     }
 
+    pub fn spectrum_levels(&self) -> [f32; crate::player::waveform::SPECTRUM_BANDS] {
+        self.waveform
+            .as_ref()
+            .and_then(|handle| handle.try_lock().ok().map(|state| state.spectrum()))
+            .unwrap_or([0.0; crate::player::waveform::SPECTRUM_BANDS])
+    }
+
     pub fn waveform_levels(&self) -> (f32, f32) {
         self.waveform
             .as_ref()
-            .and_then(|handle| handle.lock().ok().map(|state| state.levels()))
+            .and_then(|handle| handle.try_lock().ok().map(|state| state.levels()))
             .unwrap_or((0.0, 0.0))
     }
 
